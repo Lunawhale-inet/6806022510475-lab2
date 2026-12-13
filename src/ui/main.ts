@@ -54,23 +54,30 @@ const showMessage = (text: string, kind: "error" | "info" = "error"): void => {
   // 4. summary บอกจำนวนที่ว่างด้วย เช่น "มีอุปกรณ์ 4 รายการ · ว่าง 2" (ใช้ listAvailable)
 
 const render = (current: readonly Equipment[]): void => {
-  summary.textContent =
-    `มีอุปกรณ์ ${current.length} รายการ · ว่าง ${listAvailable(current).length}`;
+  // แสดงจำนวนอุปกรณ์ทั้งหมดและจำนวนที่ว่าง
+  const availableItems = listAvailable(current);
 
+  summary.textContent =
+    `มีอุปกรณ์ ${current.length} รายการ · ว่าง ${availableItems.length}`;
+
+  // ล้างรายการเก่าก่อนแสดงรายการใหม่
   list.replaceChildren();
 
+  // วนลูปสร้างรายการอุปกรณ์
   for (const item of current) {
     const li = document.createElement("li");
-
     const span = document.createElement("span");
 
-    span.textContent =
-      item.status === "available"
-        ? `${item.name} · ว่าง`
-        : `${item.name} · ${item.borrowedBy} ยืม`;
+    // แสดงชื่อและสถานะอุปกรณ์
+    if (item.status === "available") {
+      span.textContent = `${item.name} · ว่าง`;
+    } else {
+      span.textContent = `${item.name} · ${item.borrowedBy} ยืม`;
+    }
 
     li.append(span);
 
+    // สร้างปุ่มยืมหรือคืน
     const actionButton = document.createElement("button");
 
     if (item.status === "available") {
@@ -84,6 +91,7 @@ const render = (current: readonly Equipment[]): void => {
     actionButton.dataset.id = String(item.id);
     li.append(actionButton);
 
+    // สร้างปุ่มลบ
     const removeButton = document.createElement("button");
 
     removeButton.textContent = "ลบ";
@@ -91,6 +99,8 @@ const render = (current: readonly Equipment[]): void => {
     removeButton.dataset.id = String(item.id);
 
     li.append(removeButton);
+
+    // นำรายการไปใส่ในหน้าจอ
     list.append(li);
   }
 };
